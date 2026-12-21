@@ -22,7 +22,7 @@ export function grid(X,Y,rows){
  return out+rect(X(0),Y(rows),X(24)-X(0),Y(0)-Y(rows),'none','stroke="#4c647c"');
 }
 export const boxHit=(x,y,w,h,i)=>rect(x,y,w,h,'transparent','data-shape="'+i+'" class="grab"');
-export const handle=(x,y,i)=>rect(x-7,y-13,14,26,'#fff','rx="5" stroke="#152936" stroke-width="2"')+rect(x-14,y-18,28,36,'transparent','class="resize" data-shape="'+i+'" data-size="1"');
+export const handle=(x,y,i)=>'<g id="grip">'+rect(x-7,y-13,14,26,'#fff','rx="5" stroke="#152936" stroke-width="2"')+rect(x-14,y-18,28,36,'transparent','class="resize" data-shape="'+i+'" data-size="1"')+'</g>';
 export function select(id,label,items,v){
  return '<label>'+label+' <select id="'+id+'" data-param="'+id+'">'+items.map(i=>'<option '+(i===v?'selected':'')+'>'+i+'</option>').join('')+'</select></label>';
 }

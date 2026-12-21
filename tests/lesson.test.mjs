@@ -66,3 +66,26 @@ test('every reachable branch has matching frames and language keys',()=>{
   assert.equal(JSON.stringify(s),snapshot);
  }
 });
+test('default lecture duration and all chapter boundaries',()=>{
+ const s=initial(),seq=sequence(s,solve(s));
+ for(const k of ['zh','en']){
+  const {clips,rate}=JSON.parse(data(k+'.json'));
+  const chapters=seq.map(keys=>keys.reduce((sum,key)=>sum+clips[key][1]/rate,0));
+  assert.ok(Math.min(...chapters)>25);
+  assert.ok(chapters.reduce((a,b)=>a+b)>(k==='zh'?450:330));
+ }
+});
+test('each bound is attained and reduced width need not reduce area',()=>{
+ for(let gap=1;gap<=4;gap++)for(let w=2;w<=6;w++)for(const omit of [true,false]){
+  const m=solve({...initial(),w,gap,omit}),dist={S:0};
+  for(const {node,candidates,value} of m.trace){
+   assert.equal(value,Math.max(...candidates.map(c=>dist[c.from]+c.weight)));
+   dist[node]=value;
+  }
+  assert.equal(m.end,8+w+gap*(omit?1:2));
+  assert.equal(m.legal,!omit);
+ }
+ const s={...initial(),gap:3},m=solve(s);
+ assert.ok(m.improved&&m.end*7>m.start*m.height);
+ assert.ok(sequence(s,m).flat().includes('paradox'));
+});

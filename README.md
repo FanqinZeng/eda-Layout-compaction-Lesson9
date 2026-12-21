@@ -6,9 +6,13 @@
 
 ![互动版图与分步讲解](docs/lesson.png)
 
+## 算法推导
+
+中文原例约 7 分 35 秒。第三步逐个计算六个边界坐标，解释如何用最长路径给出下界，以及为什么这一行可以达到该下界。把最小间距调到 3，再听最后一步。宽度从 20 降到 18，面积却从 120 增至 126。
+
 ## 如何操作
 
-点“开始讲解”或直接拖动图形。松手后用修改前后的计算结果选择反馈语句，再按新状态继续播放。通过侧栏、进度条或逐句讲稿定位。方向键移动选中的图形，Shift 加左右键调整 B 的宽度。CC 显示双语字幕。切换语言会保留当前布局和讲解位置。下方可查看计算记录，下载当前结果，或将输入传入浏览器 Python。
+点“开始讲解”或直接拖动图形。拖动时画面连续移动，计算采用最近的有效整数网格，松手后图形对齐。松手后用修改前后的计算结果选择反馈语句，再按新状态继续播放。通过侧栏、进度条或逐句讲稿定位。方向键移动选中的图形，Shift 加左右键调整 B 的宽度。CC 显示双语字幕。切换语言会保留当前布局和讲解位置。下方可查看计算记录，下载当前结果，或将输入传入浏览器 Python。
 
 Drag directly in the animation. A shared clock synchronizes the recorded bilingual speech and SVG scene. Each edit rebuilds the remaining explanation from the solver state. Compare scenarios, inspect the live table and run the same input with an independent Python implementation. The lesson runs in the browser without a remote speech service.
 

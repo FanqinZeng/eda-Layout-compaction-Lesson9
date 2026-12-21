@@ -32,7 +32,9 @@ def run():
     }""")
     page.goto(a.url+'?lang=zh',wait_until='networkidle',timeout=65000)
     assert not errors,errors
-    assert L('#chapters button').count()==6
+    assert L('#chapters button small').count()==6
+    assert L('#steps span').count()>=3
+    assert L('#clock').inner_text().endswith('7:35' if comp else '8:02')
     assert not E("performance.getEntriesByType('resource').some(x=>x.name.includes('.mp3')||x.name.includes('.wasm'))")
     page.screenshot(path=out/'wide.png')
     L('#play').click()
@@ -51,7 +53,7 @@ def run():
     assert E("played.at(-1)!==played[0]")
     print('PASS edited during speech',L('#caption').inner_text(),flush=True)
     L('#speed').select_option('2')
-    wait("document.querySelector('#theater').dataset.phase==='1'",timeout=47000)
+    wait("document.querySelector('#theater').dataset.phase==='1'",timeout=90000)
     assert n.inner_text()==expected
     L('#play').click()
     prev=L('#clock').inner_text()
@@ -82,6 +84,17 @@ def run():
     assert n.inner_text()==('14' if comp else '2')
     L('#examples button').last.click()
     assert L('#numbers strong').nth(2 if comp else 3).inner_text()==('No' if comp else '0')
+    L('#reset').click()
+    # Step through the animated derivation in the actual page.
+    key='relax' if comp else 'sweep'
+    line=E("key=>Array.from(document.querySelectorAll('#lines button')).findIndex(el=>el.textContent.includes(key))", 'several predecessors' if comp else 'sweep up')
+    assert line>=0
+    L('#scriptTitle').click()
+    L('#lines button').nth(line).click()
+    assert L('#theater').get_attribute('data-cue')==key
+    assert L('#steps span').count()==6
+    wait("document.querySelector('#steps span:nth-child(2)').classList.contains('active')")
+    print('PASS synchronized derivation',key,flush=True)
     L('#reset').click()
     L('#questions button').first.click()
     assert L('#questions [role=status]').count()==1

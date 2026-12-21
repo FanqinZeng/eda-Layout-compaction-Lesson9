@@ -18,15 +18,15 @@ export function clock(render,notice){
   if(run&&!waiting)time=Math.min(duration,anchor+(now()-epoch)*rate);
   run=waiting=false;
  }
- function pause(){stop();draw()}
+ function pause(repaint=true){stop();if(repaint)draw()}
  function warm(){
   if(silent)return;
   try{
-   ctx??=new AudioContext();
+   ctx??=new AudioContext({sampleRate:24000});
    if(ctx.state!=='running')ctx.resume().catch(()=>{});
    if(!tracks.has(lang)){
     const id=lang;
-    tracks.set(id,fetch('media/voice.'+id+'.mp3').then(r=>{
+    tracks.set(id,fetch('media/voice.'+id+'.mp3?v=2').then(r=>{
      if(!r.ok)throw Error('voice');
      return r.arrayBuffer();
     }).then(data=>ctx.decodeAudioData(data)).catch(()=>{tracks.delete(id);return null}));
@@ -58,8 +58,9 @@ export function clock(render,notice){
     time=Math.min(duration,anchor+(now()-epoch)*rate);
     const index=locate();
     if(index<0){time=duration;stop();time=duration;draw();return}
-    if(index!==last){sound(shots[index]);last=index}
-    if(prev<0||time-prev>.025){draw();prev=time}
+    const changed=index!==last;
+    if(changed){sound(shots[index]);last=index}
+    if(prev<0||time-prev>.014||changed){draw();prev=time}
     frame=requestAnimationFrame(tick);
    }
    tick();

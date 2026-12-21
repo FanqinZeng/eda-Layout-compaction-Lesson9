@@ -1,24 +1,27 @@
-import {initial,solve,sequence,edit,examples} from './engine.mjs';
-import {content,id,issue,file,modulePath} from './lesson.mjs';
-import {background,frame,inputs,change,origin,dx,dy,initialFocus,names,cue,status} from './scene.mjs';
-import {clock} from './playback.mjs';
-import {phrases} from './lines.mjs';
+import {initial,solve,sequence,edit,examples} from './engine.mjs?v=2';
+import {content,id,issue,file,modulePath} from './lesson.mjs?v=2';
+import {background,frame,inputs,change,origin,dx,dy,initialFocus,names,cue,status} from './scene.mjs?v=2';
+import {calculation} from './derivation.mjs?v=2';
+import {clock} from './playback.mjs?v=2';
+import {phrases} from './lines.mjs?v=2';
 import {EXAMPLES} from '../python/examples.mjs';
 const $=id=>document.getElementById(id),app=$('theater'),canvas=$('canvas'),pad=x=>String(x).padStart(2,'0');
 const fmt=t=>Math.floor(t/60)+':'+pad(Math.floor(t%60));
 const comp=issue===84;
 let lang=new URL(location.href).searchParams.get('lang')==='en'?'en':'zh';
 const T=(a,b)=>lang==='zh'?a:b;
-const indexes=Object.fromEntries(await Promise.all(['zh','en'].map(async k=>[k,await (await fetch('media/voice.'+k+'.json')).json()])));
-let s=initial(),m=solve(s),copy,focus=initialFocus,drag,history=[],response=null,dual=false,muted=false,answers=[],list=[],visible=-1;
+const indexes=Object.fromEntries(await Promise.all(['zh','en'].map(async k=>[k,await (await fetch('media/voice.'+k+'.json?v=2')).json()])));
+let s=initial(),m=solve(s),copy,focus=initialFocus,drag,history=[],response=null,dual=false,muted=false,answers=[],list=[],visible=-1,lastTargets='';
 function notice(key){
  $('message').textContent=key==='audio'?T('语音暂不可用，已切换为字幕演示。','Audio unavailable. Captions remain active.'):key;
 }
 const player=clock(render,notice);
 function render({run,waiting,time,duration,index,q,t,ended}){
- const v=frame(s,m,q,t,focus,T);
+ if(drag)return;
+ const v=frame(s,m,q,t,focus,T,settling);
+ calculation(s,m,q,t,T);
  $('art').innerHTML=v.art;
- if($('hits').innerHTML!==v.targets)$('hits').innerHTML=v.targets;
+ if(v.targets!==lastTargets){$('hits').innerHTML=v.targets;lastTargets=v.targets}
  $('formula').textContent=v.formula;
  $('seek').value=Math.round(time/duration*1000);
  $('clock').textContent=fmt(time)+' / '+fmt(duration);
@@ -70,7 +73,7 @@ function materials(){
  document.documentElement.classList.toggle('pattern',!comp);
  document.documentElement.lang=T('zh-CN','en');document.title=copy.title+' · Layout Lab';
  $('kicker').textContent=copy.kicker;$('title').textContent=copy.title;$('tip').textContent=copy.tip;
- $('chapters').innerHTML=copy.chapters.map((n,i)=>'<button data-ch="'+i+'"><span>'+pad(i+1)+'</span>'+n+'</button>').join('');
+ $('chapters').innerHTML=copy.chapters.map((n,i)=>'<button data-ch="'+i+'"><span>'+pad(i+1)+'</span>'+n+'<small></small></button>').join('');
  $('articles').innerHTML=copy.articles.map(([a,b])=>'<article><h3>'+a+'</h3><p>'+b+'</p></article>').join('');
  const gh='https://github.com/yongfu-li/eda-learning';
  $('links').innerHTML='<a href="downloads/'+file+'">'+file+' ↓</a><a href="downloads/reference.py" download>Python ↓</a><a href="'+gh+'/tree/003bcd49e3794e6cfd2680181cdbd347d673ad07/courses/'+modulePath+'">Yongfu Li · CC BY 4.0 ↗</a><a href="'+gh+'/issues/'+issue+'">#'+issue+' ↗</a>';
@@ -100,13 +103,16 @@ function rebuild(ch=0,key=null,portion=0,go=false,delay=0){
   const first=list.findIndex(q=>q.ch===response.ch);
   const count=list.filter(q=>q.ch===response.ch).length;
   const at=first+Math.min(count-1,response.slot);
-  if(list[at].key!==response.key)list.splice(at,0,response);
+  if(list[at].key!==response.key)list.splice(at,0,{...response,follow:list[at].key});
   idx=response.ch===ch?at:list.findIndex(q=>q.ch===ch);
  }
  if(key){const exact=list.findIndex(q=>q.ch===ch&&q.key===key);if(exact>=0)idx=exact}
  refresh();
  $('lines').innerHTML=list.map((q,i)=>'<button data-idx="'+i+'">'+pad(q.ch+1)+'　'+T(...phrases[q.key])+'</button>').join('');
  visible=-1;player.replace(list,lang,indexes[lang],idx,portion);
+ for(const [i,el] of [...$('chapters').querySelectorAll('small')].entries()){
+  el.textContent=fmt(player.shots.reduce((sum,v)=>sum+(v.ch===i?v.seconds:0),0));
+ }
  if(go)player.play(delay);
 }
 function seekIndex(i,go=true){player.seek(player.shots[i].start,go)}
@@ -123,36 +129,119 @@ function choose(old,autoplay=true){
  const slot=list.slice(0,index).filter(v=>!v.response&&v.ch===q.ch).length;
  response={key:cue(s,m,old,focus),ch:q.ch,response:true,slot:q.ch===0?Math.max(1,slot):slot};
  notice(T('已重算　','Updated  ')+status(s,m));
- rebuild(q.ch,null,0,autoplay,215);
+ rebuild(q.ch,null,0,autoplay,70);
 }
-function position(e){
- const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(canvas.getScreenCTM().inverse());return [p.x,p.y];
+// Keep the painted shape on the pointer. Only the underlying problem
+// snaps to integer units. Capture once in SVG units, including mid-pass poses.
+let pending=0,settling=null,settleFrame=0;
+function stopSettle(){
+ cancelAnimationFrame(settleFrame);settling=null;
+}
+function anchorDrop(){
+ if(!comp||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const boxes=[...$('hits').querySelectorAll('.grab')].map(n=>{
+  const box=n.getBBox(),tr=n.transform.baseVal.consolidate()?.matrix;
+  return [box.x+(tr?.e||0),box.y+box.height+(tr?.f||0),box.width];
+ });
+ const now=performance.now();
+ settling={boxes,now};
+ function animate(){
+  if(!settling||drag)return;
+  if(performance.now()-now>240)settling=null;
+  const snapshot=player.state();
+  if(!snapshot.run||snapshot.waiting)render(snapshot);
+  if(settling)settleFrame=requestAnimationFrame(animate);
+ }
+ settleFrame=requestAnimationFrame(animate);
+}
+function preview(){
+ pending=0;
+ const d=drag;if(!d)return;
+ const {old,base:[x,y,w],size,limits:[lo,hi,down,up]}=d;
+ const px=Math.max(lo,Math.min(hi,d.offset.x)),py=Math.max(down,Math.min(up,d.offset.y));
+ const tx=px*dx,ty=-py*dy;
+ const attribute='translate('+tx+' '+ty+')';
+ if(size){
+  for(const [rect,width] of d.widths)rect.setAttribute('width',width+tx);
+  for(const [text,center] of d.labels)text.setAttribute('x',center+tx/2);
+ }else{
+  d.body.setAttribute('transform',attribute);
+  d.target.setAttribute('transform',attribute);
+ }
+ if(d.grip)d.grip.setAttribute('transform',attribute);
+ const snapX=Math.round((size?w:x)+px),snapY=Math.round(y+py);
+ const marker=snapX+','+snapY;
+ if(marker===d.marker)return;
+ d.marker=marker;
+ edit(s,focus,snapX,snapY,size);
+ m=solve(s);
+ const [xx,yy,ww]=origin(s,focus);
+ $('formula').textContent=names[focus]+(size?'  w = '+ww:'  ('+xx+', '+yy+')');
+ const stats=content(T,s,m).stats;
+ for(const [j,el] of [...$('numbers').querySelectorAll('strong')].entries()){
+  const [,value,bad]=stats[j];
+  if(el.textContent!==String(value))el.textContent=value;
+  el.classList.toggle('bad',!!bad);
+ }
+ const summary=comp?T('宽度 ','Width ')+m.start+' → '+m.end+
+  '　'+T('间距 ','Gaps ')+(s.x[1]-s.x[0]-4)+' / '+(s.x[2]-s.x[1]-s.w):
+  T('标记 ','Markers ')+status(s,m)+'　'+m.markers.map(r=>r.shapes.join('–')).join(' · ');
+ $('caption').textContent=summary;
+ $('second').textContent='';
+ $('stageTitle').textContent=T('拖动中 · 松手对齐网格','Release to snap');
+ calculation(s,m,player.state().q,0,T,{i:focus,size,old});
+ const field=$(comp?'w':'size');if(size&&field)field.value=ww;
+ if(comp){
+  const label=d.body.querySelector('text:last-of-type');
+  if(label)label.textContent=m.widths[focus]+'×'+m.heights[focus];
+ }
+}
+function sample(e){
+ const d=drag,matrix=d.inverse;
+ const x=e.clientX-d.x,y=e.clientY-d.y;
+ d.offset={x:(x*matrix.a+y*matrix.c)/dx,y:-(x*matrix.b+y*matrix.d)/dy};
 }
 canvas.onpointerdown=e=>{
  if(drag||!e.isPrimary||e.button||e.target.dataset.shape==null)return;
  e.preventDefault();
- const run=player.state().run;
- player.pause();player.warm();
+ const run=player.state().run,size=!!e.target.dataset.size;
+ const previous=focus;
  focus=+e.target.dataset.shape;
- drag={pointer:e.pointerId,p:position(e),base:origin(s,focus),old:structuredClone(s),size:!!e.target.dataset.size,run};
  canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});
- controls();render(player.state());
+ player.pause(false);stopSettle();player.warm();
+ app.classList.remove('talk');
+ const target=$('hits').querySelector('.grab[data-shape="'+focus+'"]');
+ const body=$('art').querySelector('[data-block="'+focus+'"]');
+ const grip=(comp?focus===1:focus===previous)?$('grip'):null;
+ if(!comp&&!grip)$('grip')?.remove();
+ const base=origin(s,focus),[x,y,w,h]=base;
+ const limits=size?(comp?[2-w,Math.min(6,s.x[2]-x)-w,0,0]:[1-w,24-x-w,0,0]):
+  comp?[(focus?s.x[focus-1]+m.widths[focus-1]:0)-x,(focus<2?s.x[focus+1]:24)-m.widths[focus]-x,
+   focus===2?0:1-y,focus===2?0:3-y]:[-x,24-w-x,-y,16-h-y];
+ const width=target.width.baseVal.value;
+ drag={run,pointer:e.pointerId,x:e.clientX,y:e.clientY,inverse:canvas.getScreenCTM().inverse(),
+  base,old:structuredClone(s),limits,size,target,body,grip,
+  widths:[target,...body.querySelectorAll('rect')].map(n=>[n,n.width.baseVal.value]),
+  labels:[...body.querySelectorAll('text')].filter(n=>Math.abs(+n.getAttribute('x')-target.x.baseVal.value-width/2)<1).map(n=>[n,+n.getAttribute('x')])};
+ body.parentNode.append(body);
+ $('focus').value=names[focus];
+ app.querySelector('.stage-head').style.height=app.querySelector('.stage-head').getBoundingClientRect().height+'px';
 };
 canvas.onpointermove=e=>{
  if(!drag||drag.pointer!==e.pointerId)return;
- const [x,y]=position(e),[a,b,w]=drag.base;
- const delta=(x-drag.p[0])/dx;
- edit(s,focus,drag.size?w+delta:a+delta,b-(y-drag.p[1])/dy,drag.size);
- m=solve(s);copy=content(T,s,m);showStats();controls();
- const scene=frame(s,m,{ch:0,key:'intro'},0,focus,T);
- $('art').innerHTML=scene.art;$('hits').innerHTML=scene.targets;
- $('formula').textContent=status(s,m);
- $('caption').textContent=T('松手后按新布局继续讲解。','Release to continue with your changes.');
- $('second').textContent='';
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<1)return;
+ drag.moved=true;app.classList.add('dragging');
+ sample(e);
+ if(!pending)pending=requestAnimationFrame(preview);
 };
 function release(e){
  if(!drag||drag.pointer!==e.pointerId)return;
- const last=drag;drag=null;
+ cancelAnimationFrame(pending);pending=0;
+ if(e.type==='pointerup'&&(drag.moved||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>=1)){
+  sample(e);preview();anchorDrop();
+ }
+ app.querySelector('.stage-head').style.height='';
+ const last=drag;drag=null;lastTargets='';app.classList.remove('dragging');
  if(e.type!=='pointerup')s=last.old;
  if(JSON.stringify(last.old)!==JSON.stringify(s))choose(last.old);
  else{
