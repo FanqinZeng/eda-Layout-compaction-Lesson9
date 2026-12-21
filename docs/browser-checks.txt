@@ -1,0 +1,5 @@
+PASS edited during speech 中间单元的宽度是 5。
+PASS later chapter, pause, language, captions, ending
+PASS actual data in Python
+PASS rewind, reset, presets, quiz, 320–1440 px
+PASS touch edit during chapter 5 retained through chapter 6

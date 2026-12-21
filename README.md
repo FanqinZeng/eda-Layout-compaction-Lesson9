@@ -1,0 +1,33 @@
+# Layout Compaction 09 · 顺序压缩
+
+[中文互动课堂](https://fanqinzeng.github.io/eda-Layout-compaction-Lesson9/?lang=zh) · [English](https://fanqinzeng.github.io/eda-Layout-compaction-Lesson9/?lang=en) · [Python](https://fanqinzeng.github.io/eda-Layout-compaction-Lesson9/python/?lang=zh) · [任务 #84](https://github.com/yongfu-li/eda-learning/issues/84) · [教材与示例](https://github.com/yongfu-li/eda-learning/tree/003bcd49e3794e6cfd2680181cdbd347d673ad07/courses/learn_compaction/module03-05-sequential-compact)
+
+把中间单元 B 的宽度从 4 拉到 5。最小间距仍为 1 时，最终宽度会从 14 变成 15。再试试漏掉一道间距，观察合法性和改善标志能否给出不同结论。
+
+![互动版图与分步讲解](docs/lesson.png)
+
+## 如何操作
+
+点“开始讲解”或直接拖动图形。松手后用修改前后的计算结果选择反馈语句，再按新状态继续播放。通过侧栏、进度条或逐句讲稿定位。方向键移动选中的图形，Shift 加左右键调整 B 的宽度。CC 显示双语字幕。切换语言会保留当前布局和讲解位置。下方可查看计算记录，下载当前结果，或将输入传入浏览器 Python。
+
+Drag directly in the animation. A shared clock synchronizes the recorded bilingual speech and SVG scene. Each edit rebuilds the remaining explanation from the solver state. Compare scenarios, inspect the live table and run the same input with an independent Python implementation. The lesson runs in the browser without a remote speech service.
+
+## 本地运行
+
+使用 Python 3，双击 macOS 的「打开课程.command」或 Windows 的 Start-Windows.cmd。也可在仓库根目录运行下列命令，打开 [本地课堂](http://127.0.0.1:8080/)。
+
+```sh
+python3 scripts/serve.py --port 8080
+```
+
+## 验证与复现
+
+```sh
+node --test tests/*.test.mjs
+python3 tests/crosscheck.py
+python3 scripts/browser.py
+```
+
+浏览器检查使用 Python Playwright 和 Edge，其他兼容浏览器可用 `--browser` 指定路径。发布文件均在 site/。网页从本地媒体目录加载所选语言的音频，Python 运行时只在实验页加载。脚本或数值范围改变后，可在具有 Tingting 和 Samantha 语音的 macOS 上安装 numpy、imageio-ffmpeg 并运行 `python3 scripts/voice.py` 重建旁白。需要 Node.js 20 以上版本读取双语讲稿。
+
+[模型范围与验收](PROGRESS.md) · [原始数据](site/downloads/tiny_compact.json) · [参考解法](site/downloads/reference.py) · [归属和许可](THIRD_PARTY_NOTICES.md)
