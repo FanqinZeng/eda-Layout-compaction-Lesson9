@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Layout Lab</title>
 <link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/style.css?v=2">
-<script type="module" src="assets/short.mjs"></script>
+<script type="module" src="assets/short.mjs?v=6"></script>
 <style>
 #controls #message{color:#cfe5f4;margin:0}
 #canvas [data-piece]{cursor:grab;pointer-events:all}
@@ -18,13 +18,26 @@
 #controls{justify-content:flex-start}
 #method strong{font-size:15px}
 @media(max-width:660px){#chapters button svg{width:30px}#chapters button{gap:4px;font-size:13px}#controls{gap:8px}#advanced{font-size:13px}#work{margin-top:8px}}
+.courseLinks{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 16px}
+.courseLinks a,#defaultRun{font-weight:570;color:var(--accent)}
+#defaultRun{color:#91efd7}#filmFile{padding:7px 14px;border-radius:8px;color:white;background:var(--accent)}
+#guidance{color:var(--muted);font-size:14px}
+.extra{margin:20px 0;background:#fff;padding:14px 18px;border:1px solid var(--border);border-radius:10px}
+.intro{margin:20px 0 14px}
+h1{font-size:clamp(27px,3.3vw,44px)}
+#numbers strong{font-size:16px}
+#player aside{gap:12px}
+#subtitles{min-height:90px}
+@media(max-width:660px){.courseLinks{gap:8px 12px;font-size:13px}#numbers strong{font-size:14px}#chapters button{font-size:14px}}
 </style></head>
 <body>
 <header><div class="wrap flex"><a class="brand" href="#film"><img alt="" src="assets/mark.svg">Layout Lab</a><nav><a href="#film" id="lessonNav"></a><a href="detail.html#lab" id="labNav"></a><a href="detail.html#quiz" id="quizNav"></a><a href="detail.html#read" id="readNav"></a></nav><button id="lang">English</button><a class="python" id="py">Python ↗</a></div></header>
 <main class="wrap">
 <section id="film">
 <div class="intro"><div><div class="kicker" id="kicker"></div><h1 id="title"></h1></div><p id="tip"></p></div>
-<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:14px"><b style="color:var(--accent)" id="baseMode">基础短课</b><a id="long" href="detail.html">教材详解 ↗</a><a id="advanced" href="advanced.html" style="color:white;background:var(--accent);padding:8px 15px;border-radius:8px;font-weight:600">进阶实验 · 自由布局 · 二维压缩 ↗</a></div>
+<div class="courseLinks"><b id="baseMode">基础主课</b>
+ <a id="filmFile" href="media/compaction.mp4" target="_blank" rel="noopener">播放中文视频 · 06:00 ↗</a>
+ <a id="download" href="media/compaction.mp4" download>下载 MP4</a></div>
 <div id="player">
  <div id="theater">
   <div class="stage-head"><span id="stageTitle"></span><span id="formula"></span></div>
@@ -42,15 +55,17 @@
     <button id="cc">CC</button><button id="mute"></button><button id="full">⛶</button>
    </div>
   </div>
-  <div id="controls"><label><span id="gapLabel"></span><select id="gap"><option>1</option><option>2</option></select></label><button id="again"></button><span id="message"></span></div>
+  <div id="controls"><label><span id="gapLabel"></span><select id="gap"><option>1</option><option>2</option></select></label><button id="again"></button><button id="defaultRun"></button><span id="message"></span></div>
  </div>
  <aside>
   <div class="flex"><h2 id="outline"></h2><span id="count"></span></div>
-  <div id="chapters"></div>
+  <div id="chapters"></div><p id="guidance"></p>
   <div id="results"><div class="eyebrow" id="liveTitle"></div><div id="numbers" aria-live="polite"></div></div>
   <div class="flex actions"><button id="undo"></button><button id="reset"></button><button id="jump"></button></div>
  </aside>
 </div>
+<div class="courseLinks extra"><b id="extras">拓展练习</b><a id="long" href="detail.html">教材算例与导线修复 ↗</a>
+<a id="advanced" href="advanced.html">拓展示例 · 11 个模块 ↗</a></div>
 <details id="script"><summary id="scriptTitle"></summary><div id="lines"></div></details>
 </section>
 <section class="block"><h2 id="challenge"></h2><div id="articles"></div></section>

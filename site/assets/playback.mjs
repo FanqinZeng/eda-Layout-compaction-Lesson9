@@ -26,7 +26,7 @@ export function clock(render,notice,bank="voice"){
    if(ctx.state!=='running')ctx.resume().catch(()=>{});
    if(!tracks.has(lang)){
     const id=lang;
-    tracks.set(id,fetch('media/'+bank+'.'+id+'.mp3?v=2').then(r=>{
+    tracks.set(id,fetch('media/'+bank+'.'+id+'.mp3?v=6').then(r=>{
      if(!r.ok)throw Error('voice');
      return r.arrayBuffer();
     }).then(data=>ctx.decodeAudioData(data)).catch(()=>{tracks.delete(id);return null}));

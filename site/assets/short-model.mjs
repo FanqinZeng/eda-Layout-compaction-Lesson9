@@ -1,70 +1,92 @@
-import {pass,clearance,bounds} from './compact2d.mjs';
-import {line,rect,label,mix,dim,group} from './svg.mjs';
-export const presets=()=>[[3,3,14,4],[6,7,6,1],[3,2,12,5],[2,1,13,8],[2,1,12,1]].map(([x,y,u,v],i)=>({
- rects:[{x,y,w:4,h:3},{x:u,y:v,w:3,h:3},...(i===4?[{x:5,y:8,w:4,h:3}]:[])],gap:1
-}));
-export const titles=[['左右并排','Side by side'],['上下叠放','Stacked'],['边界相接','Just touching'],['斜向错开','Staggered'],['三块组合','Combine three']];
-export const dx=38,dy=25,X=x=>60+dx*x,Y=y=>324-dy*y;
-export function calculate(s,ch){
- const x=pass(s.rects,s.gap,'x'),y=pass(x.output,s.gap,'y');
- if(ch===4)return {keys:[s.edited?'gap'+s.gap:'combine','compare','across',!y.edges.length?'allrow':!x.edges.length?'allcol':'down','rule'],side:!y.edges.length,separation:0,x,y,before:bounds(s.rects),after:bounds(y.output)};
- const separation=clearance(...s.rects,'y'),side=separation<s.gap;
- const reason=separation<0?'overlap':separation===0?'border':side?'narrow':'separate';
- const head=s.edited?'gap'+s.gap:['intro','up','touch','offset'][ch];
- const keys=[head,reason,side?x.order[0]===0?'leftA':'leftB':'stacked',
-  side?'floor':y.order[0]===0?'lowA':'lowB',ch===3?'rule':side?'resultX':'resultY'];
- return {keys,side,separation,x,y,before:bounds(s.rects),after:bounds(y.output)};
+import {pass,clearance,bounds,violations} from './compact2d.mjs';
+import {mix} from './svg.mjs';
+
+export const titles=[
+ ['投影与间距','Projection and clearance'],
+ ['建图与删边','Build and prune'],
+ ['最长路径','Longest paths'],
+ ['交换压缩顺序','Reverse the order'],
+ ['面积与最优性','Area and optimality']
+];
+const block=(x,y,w=4)=>({x,y,w,h:3});
+export function presets(){
+ const layout=(...ps)=>({rects:ps.map(([x,y],i)=>block(x,y,i===1?3:4)),gap:1});
+ const last=layout([7,5],[1,1],[14,4]);
+ return [layout([2,2],[9,3]),layout([2,2],[9,3],[15,2]),layout([2,2],[2,6],[13,4]),last,last];
 }
-export function pose(m,slot,t){
- const phase=k=>slot<k?0:slot>k?1:t*1.35;
- return m.x.input.map((r,i)=>({...r,x:mix(r.x,m.x.output[i].x,phase(2)),y:mix(r.y,m.y.output[i].y,phase(3))}));
-}
-export function background(){
- let out='';
- for(let i=0;i<=19;i++){
-  out+=line(X(i),Y(0),X(i),Y(12),i%2?'#20364b':'#33516b',1);
-  if(i%2===0)out+=label(X(i),345,i,'#91a9bc',15);
- }
- for(let i=0;i<=12;i++){
-  out+=line(X(0),Y(i),X(19),Y(i),i%2?'#20364b':'#33516b',1);
-  if(i%2===0)out+=label(28,Y(i),i,'#91a9bc',15);
- }
- return out;
-}
-const colors=['#91bbff','#84e9cf','#c3adff'],gold='#ffd283';
-export function scene(rs,m,slot,focus){
- let out='';
- if(slot===1){
-  rs.forEach((r,i)=>{
-   const top=Y(r.y+r.h),bottom=Y(r.y);
-   out+=group(rect(X(0),top,19*dx,3*dy,colors[i]),.1)+line(48+i*7,top,48+i*7,bottom,colors[i],5);
-  });
-  const lo=Math.max(...rs.map(r=>r.y)),hi=Math.min(...rs.map(r=>r.y+r.h));
-  if(rs.length===2&&hi>=lo)out+=group(rect(X(0),Y(hi)-1,19*dx,Math.max(3,(hi-lo)*dy),gold),.38);
-  else if(rs.length===2)out+=line(X(9),Y(lo),X(9),Y(hi),gold,3,'stroke-dasharray="4 3"');
- }
- if(slot>=2)for(const r of m.x.input)out+=rect(X(r.x),Y(r.y+r.h),r.w*dx,r.h*dy,'none','stroke="#7690aa" stroke-width="2" stroke-dasharray="5 5"');
- if(slot===2||slot===3)rs.forEach((r,i)=>{
-  const dest=(slot===2?m.x:m.y).output[i];
-  const cx=X(r.x+r.w/2),cy=Y(r.y+r.h/2),tx=X(dest.x+r.w/2),ty=Y(dest.y+dest.h/2);
-  out+=line(cx,cy,tx,ty,gold,3,'stroke-dasharray="7 4"');
- });
- if(slot===4&&rs.length===2){
-  if(m.side){
-   const [a,b]=m.x.order.map(i=>rs[i]);
-   out+=dim(X(a.x+a.w),X(b.x),Y(4),b.x-a.x-a.w,gold);
-   for(const x of [a.x+a.w,b.x])out+=line(X(x),Y(4),X(x),Y(3),gold,1.5);
-  }else{
-   const [a,b]=m.y.order.map(i=>rs[i]),u=Y(a.y+a.h),v=Y(b.y);
-   out+=line(X(5),u,X(5),v,gold,2)+label(X(5)+19,(u+v)/2,b.y-a.y-a.h,gold,19);
-   for(const y of [u,v])out+=line(X(3),y,X(5)+6,y,gold,1.5);
+export function redundant(g,gap){
+ const result=[];
+ g.order.forEach((i,at)=>{
+  for(const j of g.order.slice(0,at)){
+   if(clearance(g.input[i],g.input[j],g.cross)>=gap||g.nodes[i].candidates.some(e=>e.from===j))continue;
+   const k=g.order.find(k=>g.nodes[i].best.includes(k)&&g.nodes[k].ancestors.has(j));
+   if(k!==undefined)result.push({from:j,to:i,via:k,direct:g.input[j][g.length]+gap,
+    indirect:g.input[j][g.length]+g.input[k][g.length]+2*gap});
   }
+ });
+ return result;
+}
+export function calculate(s,ch){
+ const {rects,gap,edited}=s;
+ const lifted=rects.map((r,i)=>i?{...r,y:5}:r);
+ const open=rects.map((r,i)=>i?{...r,y:6}:r);
+ const input=ch===0&&!edited?open:rects;
+ const x=pass(input,gap,'x'),y=pass(x.output,gap,'y');
+ const down=pass(input,gap,'y'),left=pass(down.output,gap,'x');
+ const repeatX=pass(y.output,gap,'x'),repeatY=pass(repeatX.output,gap,'y');
+ const before=bounds(rects),after=bounds(y.output),reverse=bounds(left.output),again=bounds(repeatY.output);
+ const skip=redundant(x,gap);
+ const sep=clearance(rects[0],rects[1],'y');
+ const why=sep<0?'overlap':sep===0?'touch':sep<gap?'tight':'apart';
+ const keys=[
+  edited?['update','rule','look','measure',why,'xpass',y.edges.length?'stack':'floor']:
+   ['start','rule','look','measure',why,'lift','open','xpass','stack'],
+  edited?['update','node','weight',skip.length?'removeExtra':'noExtra','safe','topology','editedGraph','xpass']:
+   ['third','node','weight','ab','redundant','prune','safe','topology','chain'],
+  edited?['update','bounds','choose','general','proof','xpass','liveY','check']:
+   ['fork','roots','five','four','wrong','max','general','proof','check'],
+  [edited?'update':'order',edited?'xpass':'firstX',edited?'liveY':'thenY',edited?'liveSum':'xy','rewind',
+   edited?'liveY':'firstY',edited?'xpass':'thenX',after.w===reverse.w&&after.h===reverse.h?'same':'different'],
+  edited?['update','area','liveArea','liveRepeat',again.area<after.area?'gain':'stable','limits','end']:
+   ['area','compareArea','paradox','repeat','improve','second','limits','end']
+ ][ch];
+ return {ch,keys,x,y,down,left,repeatX,repeatY,rects,before,after,reverse,again,skip,lifted,open,gap,edited,
+  valid:[y,left,repeatY].every(g=>violations(g.output,gap).length===0)};
+}
+export const timeline=models=>models.flatMap(({keys},ch)=>keys.map((key,slot)=>({ch,key,slot})));
+const blend=(a,b,t)=>a.map((r,i)=>({...r,x:mix(r.x,b[i].x,t),y:mix(r.y,b[i].y,t)}));
+export function pose(m,slot,t){
+ const {ch,keys,x,y,down,left,repeatX,repeatY,rects,edited}=m;
+ const key=keys[slot],u=t*1.45;
+ const walk=(a,b,start)=>slot<start?a.input:slot===start?blend(a.input,a.output,u):slot===start+1?blend(a.output,b.output,u):b.output;
+ if(ch===0){
+  if(key==='lift')return blend(rects,m.lifted,u);
+  if(key==='open')return blend(m.lifted,m.open,u);
+  return slot<keys.length-2?rects:walk(x,y,keys.length-2);
  }
- for(const i of rs.map((_,j)=>j).sort((a,b)=>Number(a===focus)-Number(b===focus))){
-  const r=rs[i],x=X(r.x),y=Y(r.y+r.h),w=r.w*dx,h=r.h*dy;
-  out+='<g data-piece="'+i+'" transform="translate('+x+' '+y+')">'+
-   rect(0,0,w,h,colors[i],'rx="7" stroke="'+(i===focus?'white':'#183349')+'" stroke-width="2"')+
-   label(w/2,h/2-10,'ABC'[i],'#102336',27)+label(w/2,h/2+16,r.w+' × '+r.h,'#183349',16)+'</g>';
+ if(ch===1)return slot===keys.length-1?rects.map((r,i)=>({...r,x:mix(r.x,x.nodes[i].value,t*3.8-x.nodes[i].at)})):rects;
+ if(ch===2){
+  if(edited)return walk(x,y,5);
+  const roots=rects.map((r,i)=>i<2?x.output[i]:r);
+  if(!slot)return rects;
+  if(slot===1)return blend(rects,roots,u);
+  if(slot<5)return roots;
+  if(slot===5)return blend(roots,x.output,u);
+  if(key==='check')return blend(x.output,y.output,u);
+  return x.output;
  }
- return out;
+ if(ch===3){
+  if(slot<4)return walk(x,y,1);
+  if(slot===4)return blend(y.output,rects,t*2);
+  return walk(down,left,5);
+ }
+ if(edited&&slot===0)return rects;
+ if(slot<3)return slot===1&&t<.5?y.output:left.output;
+ if(slot===3)return y.output;
+ if(slot===4)return edited?blend(y.output,repeatY.output,u):blend(y.output,repeatX.output,u);
+ if(slot===5&&!edited)return blend(repeatX.output,repeatY.output,u);
+ return repeatY.output;
+}
+export function duration(models,meta){
+ return timeline(models).reduce((sum,q)=>sum+meta.clips[q.key][1]/meta.rate,0);
 }

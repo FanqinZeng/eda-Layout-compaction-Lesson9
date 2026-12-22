@@ -1,6 +1,6 @@
 """Build indexed bilingual speech tracks with macOS say, using the lesson voices."""
 from pathlib import Path
-import hashlib, json, subprocess
+import hashlib, json, subprocess, sys
 import imageio_ffmpeg
 import numpy as np
 
@@ -10,7 +10,6 @@ cache = root/'.cache/commentary'
 cache.mkdir(exist_ok=True, parents=True)
 ff = imageio_ffmpeg.get_ffmpeg_exe()
 rate = 24000
-import sys
 short = '--short' in sys.argv
 module = 'short-lines' if short else 'lines'
 name = 'short' if short else 'voice'
@@ -41,6 +40,27 @@ for col, (lang,voice,speed) in enumerate([('zh','Tingting',183),('en','Samantha'
         index[key] = [len(stream)//2,len(chunk)]
         stream.extend(chunk.tobytes())
         if len(index)%10==0: print(root.name,lang,len(index),len(phrases),flush=True)
+    if short and lang=='zh':
+        # Give the viewer a moment to predict the next move or read a result.
+        chapters = json.loads(subprocess.check_output([
+            'node','--input-type=module','-e',
+            "import {presets,calculate} from './site/assets/short-model.mjs';"
+            "console.log(JSON.stringify(presets().map(calculate).map(m=>m.keys)))"
+        ],cwd=root))
+        pauses={}
+        for keys,seconds,questions in zip(chapters,[75,76,73,64,72],
+            [('start','lift'),('redundant','chain'),('fork','wrong'),('order','xy','different'),('area','repeat')]):
+            remaining=seconds*rate+1-sum(index[k][1] for k in keys)
+            assert 0<=remaining<rate*6
+            for j,key in enumerate(questions):
+                pauses[key]=remaining//(len(questions)-j)
+                remaining-=pauses[key]
+        audio=stream
+        stream=bytearray()
+        for key,(offset,n) in index.items():
+            index[key]=[len(stream)//2,n+pauses.get(key,0)]
+            stream.extend(audio[2*offset:2*(offset+n)])
+            stream.extend(bytes(2*pauses.get(key,0)))
     if short: stream.extend(bytes(2*((288-len(stream)//2)%576)))
     target = out/f'{name}.{lang}.mp3'
     subprocess.run([ff,'-y','-v','error','-f','s16le','-ac','1','-ar',str(rate),
