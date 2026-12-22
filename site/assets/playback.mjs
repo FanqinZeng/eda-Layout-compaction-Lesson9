@@ -1,5 +1,5 @@
 // A single audio clock drives the geometry, captions and timeline. No video seeking.
-export function clock(render,notice){
+export function clock(render,notice,bank="voice"){
  let ctx,node,timer,frame,token=0,epoch=0,anchor=0,run=false,waiting=false,silent=false;
  let time=0,duration=0,rate=1,shots=[],lang='zh',buffer=null,track=null;
  const tracks=new Map();
@@ -26,7 +26,7 @@ export function clock(render,notice){
    if(ctx.state!=='running')ctx.resume().catch(()=>{});
    if(!tracks.has(lang)){
     const id=lang;
-    tracks.set(id,fetch('media/voice.'+id+'.mp3?v=2').then(r=>{
+    tracks.set(id,fetch('media/'+bank+'.'+id+'.mp3?v=2').then(r=>{
      if(!r.ok)throw Error('voice');
      return r.arrayBuffer();
     }).then(data=>ctx.decodeAudioData(data)).catch(()=>{tracks.delete(id);return null}));

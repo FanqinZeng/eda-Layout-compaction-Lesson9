@@ -57,7 +57,7 @@ $('questions').onclick=e=>{
  $('questions').querySelector('[data-question="'+question+'"][data-answer="'+answer+'"]').focus({preventScroll:true});
 };
 function materials(){
- $('baseMode').textContent=T('基础讲解','Basic lesson');
+ $('baseMode').textContent=T('← 基础短课','← Short lesson');$('baseMode').href='./?lang='+lang;
  $('advanced').textContent=T('进阶实验 · 自由布局 · 二维压缩 ↗','Advanced · Interactive 2D compaction (中文) ↗');
  const data={lessonNav:T('动画课堂','Lesson'),labNav:T('逐步核对','Inspect'),quizNav:T('自测','Quiz'),readNav:T('讲义','Notes'),
   lang:T('English','中文'),outline:T('演示步骤','Chapters'),liveTitle:T('当前版图 · 计算结果','LIVE RESULTS'),

@@ -30,7 +30,7 @@ def run():
       };
       window.peak=()=>{const x=new Float32Array(2048);window.meter?.getFloatTimeDomainData(x);return Math.max(...x)}
     }""")
-    page.goto(a.url+'?lang=zh',wait_until='networkidle',timeout=65000)
+    page.goto(a.url+'detail.html?lang=zh',wait_until='networkidle',timeout=65000)
     assert not errors,errors
     assert L('#chapters button small').count()==6
     assert L('#steps span').count()>=3
@@ -108,7 +108,7 @@ def run():
     print('PASS rewind, reset, presets, quiz, 320–1440 px',flush=True)
     phone=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
     phone.on('pageerror',lambda e:errors.append(str(e)))
-    phone.goto(a.url+'?lang=zh',wait_until='networkidle',timeout=65000)
+    phone.goto(a.url+'detail.html?lang=zh',wait_until='networkidle',timeout=65000)
     phone.locator('#mute').tap()
     phone.locator('#chapters button').nth(4).tap()
     phone.evaluate("document.querySelector('#theater').scrollIntoView({behavior:'instant'})")

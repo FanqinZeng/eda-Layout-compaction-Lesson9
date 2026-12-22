@@ -10,8 +10,10 @@ cache = root/'.cache/commentary'
 cache.mkdir(exist_ok=True, parents=True)
 ff = imageio_ffmpeg.get_ffmpeg_exe()
 rate = 24000
-module = 'lines'
-name = 'voice'
+import sys
+short = '--short' in sys.argv
+module = 'short-lines' if short else 'lines'
+name = 'short' if short else 'voice'
 phrases = json.loads(subprocess.check_output([
     'node','--input-type=module','-e',
     f"import {{phrases}} from './site/assets/{module}.mjs';console.log(JSON.stringify(phrases))"
@@ -39,6 +41,7 @@ for col, (lang,voice,speed) in enumerate([('zh','Tingting',183),('en','Samantha'
         index[key] = [len(stream)//2,len(chunk)]
         stream.extend(chunk.tobytes())
         if len(index)%10==0: print(root.name,lang,len(index),len(phrases),flush=True)
+    if short: stream.extend(bytes(2*((288-len(stream)//2)%576)))
     target = out/f'{name}.{lang}.mp3'
     subprocess.run([ff,'-y','-v','error','-f','s16le','-ac','1','-ar',str(rate),
                     '-i','-','-b:a','64k',str(target)],input=stream,check=True)

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout Lab</title>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/style.css?v=2">
+<script type="module" src="assets/main.mjs?v=5"></script>
+</head>
+<body>
+<header><div class="wrap flex"><a class="brand" href="#film"><img alt="" src="assets/mark.svg">Layout Lab</a><nav><a href="#film" id="lessonNav"></a><a href="#lab" id="labNav"></a><a href="#quiz" id="quizNav"></a><a href="#read" id="readNav"></a></nav><button id="lang">English</button><a class="python" id="py">Python ↗</a></div></header>
+<main class="wrap">
+<section id="film">
+<div class="intro"><div><div class="kicker" id="kicker"></div><h1 id="title"></h1></div><p id="tip"></p></div>
+<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:14px"><a style="color:var(--accent)" id="baseMode" href="./">← 基础短课</a><a id="advanced" href="advanced.html" style="color:white;background:var(--accent);padding:8px 15px;border-radius:8px;font-weight:600">进阶实验 · 自由布局 · 二维压缩 ↗</a></div>
+<div id="player">
+ <div id="theater">
+  <div class="stage-head"><span id="stageTitle"></span><span id="formula"></span></div>
+  <svg id="canvas" viewBox="0 0 820 394" tabindex="0" role="group">
+   <defs><pattern id="stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="2" height="9" fill="#fff" opacity=".29"/></pattern></defs>
+   <g id="base"></g><g id="art"></g><g id="hits"></g>
+  </svg>
+  <div id="work"><div id="method"></div><div id="steps"></div></div>
+  <div id="subtitles"><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div><div id="caption" role="status">正在载入互动演示… Loading the lesson…</div><div id="second"></div></div></div>
+  <div id="transport">
+   <input type="range" id="seek" min="0" max="1000" value="0">
+   <div class="flex">
+    <button id="play"></button><button id="prev">❮</button><button id="next">❯</button>
+    <span id="clock"></span><select id="speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    <button id="cc">CC</button><button id="mute"></button><button id="full">⛶</button>
+   </div>
+  </div>
+  <div id="controls"></div>
+ </div>
+ <aside>
+  <div class="flex"><h2 id="outline"></h2><span id="count"></span></div>
+  <div id="chapters"></div>
+  <div id="results"><div class="eyebrow" id="liveTitle"></div><div id="numbers" aria-live="polite"></div></div>
+  <div class="flex actions"><button id="undo"></button><button id="reset"></button><a id="jump" href="#lab"></a></div>
+ </aside>
+</div>
+<div class="cases flex"><b id="try"></b><div id="examples"></div><span id="message" role="status"></span></div>
+<details id="script"><summary id="scriptTitle"></summary><div id="lines"></div></details>
+</section>
+<section id="lab" class="block">
+ <div class="flex"><h2 id="labTitle"></h2><a class="python" id="usePy"></a></div>
+ <p id="note"></p><div class="scroll"><table id="table"></table></div><div class="flex"><button class="link" id="resume"></button><button class="link" id="export"></button></div>
+</section>
+<section class="block" id="quiz"><h2 id="quizTitle"></h2><div id="questions"></div></section>
+<section class="block" id="read"><h2 id="readTitle"></h2><div id="articles"></div><div id="links"></div><details><summary id="codeTitle"></summary><pre id="source"></pre></details></section>
+</main>
+<footer><div class="wrap flex"><span>Layout Lab　/　FanqinZeng</span><a href="#film" id="back"></a></div></footer>
+</body></html>
