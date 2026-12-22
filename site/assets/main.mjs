@@ -58,7 +58,7 @@ $('questions').onclick=e=>{
 };
 function materials(){
  $('baseMode').textContent=T('基础讲解','Basic lesson');
- $('advanced').textContent=T('进阶实验 · 11 个单元 · 关键路径 ↗','Advanced · 11 cells · Critical path (中文) ↗');
+ $('advanced').textContent=T('进阶实验 · 自由布局 · 二维压缩 ↗','Advanced · Interactive 2D compaction (中文) ↗');
  const data={lessonNav:T('动画课堂','Lesson'),labNav:T('逐步核对','Inspect'),quizNav:T('自测','Quiz'),readNav:T('讲义','Notes'),
   lang:T('English','中文'),outline:T('演示步骤','Chapters'),liveTitle:T('当前版图 · 计算结果','LIVE RESULTS'),
   undo:T('撤销','Undo'),reset:T('重置','Reset'),jump:T('查看计算 ↓','Inspect ↓'),try:T('对照实验','Compare'),

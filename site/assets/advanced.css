@@ -22,3 +22,41 @@
 #exercise{margin:22px 0 42px;background:white;border:1px solid var(--border);padding:20px 24px;border-radius:12px}
 #exercise b{color:var(--accent)}
 @media(max-width:650px){.deck .flex{gap:6px}.deck button{font-size:13px;padding:7px}#sentence{font-size:15px}.stage-head{min-height:70px}#diagram{font-size:18px}#player aside{gap:12px}}
+#graph{width:100%;display:block;background:#0d2031;font:600 15px var(--mono)}
+#graphHead{display:flex;justify-content:space-between;gap:5px;padding:9px 4% 2px;font-size:14px;background:#0d2031;color:#c2daeb}
+#graphHead span{color:#ffcf74}
+#diagram [data-resize]{cursor:ew-resize}
+#diagram:focus-visible{outline-offset:-2px}
+#diagram.busy *{cursor:grabbing}
+#diagram,.stage-head,#graph,#graphHead{flex-shrink:0}
+#stages,.tools,.order{display:flex;flex-wrap:wrap;gap:6px}
+#stages{justify-content:space-between;margin-bottom:4px}
+#stages button{color:#b9d4e6;background:none;font-size:14px;padding:3px 0}
+#stages .on{color:#92ead3;font-weight:bold}
+#position{margin-bottom:8px}
+.deck{padding:7px 4% 15px}
+#sentence{min-height:85px;padding:13px 4%;line-height:1.55}
+#theater{justify-content:flex-start}
+#params{gap:8px 12px}
+#params select{padding:5px}
+#player aside{padding:20px;gap:13px}
+.tools button,.order button{background:#f0f4f7;padding:6px 12px;border-radius:7px;font-size:14px}
+.tools button:disabled{opacity:.45;cursor:default}
+.order button{font-family:var(--mono);width:34px;padding:5px}
+.order .selected{box-shadow:inset 0 0 0 1px var(--accent)}
+.order .on{color:white;background:var(--accent)}
+.auto{font-size:14px;cursor:pointer}
+#stats b{font-size:19px}
+.minor{font-size:14px;color:#536578;margin:14px 0 6px}
+#working{font-variant-numeric:tabular-nums}
+#exercise{line-height:1.95}
+.stage-head{min-height:44px;padding:10px 4% 4px}
+.intro{margin:18px 0}
+h1{font-size:clamp(27px,3vw,39px)}
+@media(max-width:660px){
+ #graphHead,#stages button{font-size:12px}
+ #sentence{font-size:15px;min-height:115px}
+ .stage-head{min-height:61px}
+ #diagram{margin:6px 0}
+ #exercise{padding:14px;font-size:14px}
+}

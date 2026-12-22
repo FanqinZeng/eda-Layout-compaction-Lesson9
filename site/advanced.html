@@ -1,22 +1,33 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>进阶实验 · Layout Lab</title>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/advanced.css">
-<script type="module" src="assets/advanced.mjs"></script></head>
+<title>二维版图压缩 · Layout Lab</title>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/advanced.css?v=4">
+<script type="module" src="assets/advanced.mjs?v=4"></script></head>
 <body><header><div class="wrap flex"><a class="brand" href="./"><img src="assets/mark.svg" alt=""> Layout Lab</a><a href="./">← 返回基础课</a></div></header>
 <main class="wrap">
-<div class="intro"><div><div class="kicker" id="topic"></div><h1 id="heading"></h1></div><p id="tip"></p></div>
+<div class="intro"><div><div class="kicker">COMPACTION　/　X → Y</div><h1>换个位置，版图能压多紧？</h1></div>
+<p id="tip">拖动单元换位，拉右边缘调宽。随时松手，用眼前的布局重新建图，先向左压，再向下压。</p></div>
 <div id="player">
 <section id="theater">
 <div class="stage-head"><b id="phase"></b><span id="formula"></span></div>
-<svg id="diagram" viewBox="0 0 840 410" aria-label="交互式算法演示"></svg>
+<svg id="diagram" viewBox="0 0 840 316" aria-label="拖动单元主体换位，拉右边缘调宽。方向键移动选中单元" tabindex="0">
+<g id="grid"></g><g id="cells"></g></svg>
+<div id="graphHead"><b id="graphTitle"></b><span>━ 关键路径</span></div>
+<svg id="graph" viewBox="0 0 840 158" aria-label="动态约束图"></svg>
 <div id="sentence" aria-live="polite"></div>
 <div class="deck">
+<div id="stages"><button data-step="0">输入</button><button data-step="1">X 横向</button><button data-step="12">Y 纵向</button><button data-step="24">核验结果</button></div>
 <input id="position" type="range" min="0" value="0" aria-label="推演进度">
-<div class="flex"><button id="run"></button><button id="back">上一步</button><button id="forward">下一步</button><button id="speak">语音开</button><button id="restart">重算</button></div>
+<div class="flex"><button id="run"></button><button id="back">上一步</button><button id="forward">下一步</button><button id="speak">语音开</button><button id="restart">回到输入</button></div>
 </div></section>
-<aside><h2>改变输入</h2><div id="params"></div><div id="stats"></div>
-<h2 id="detail"></h2><div id="working"></div><button class="restore" id="restore">恢复初始案例</button></aside>
+<aside><h2>版图编辑</h2><div id="params"></div>
+<div class="tools"><button id="undo">↶ 撤销</button><button id="restore">恢复原例</button></div>
+<label class="auto"><input type="checkbox" id="auto" checked> 松手后自动讲解</label>
+<div id="stats"></div><h2 id="detail"></h2><div id="working"></div></aside>
 </div>
-<div id="exercise"></div>
+<div id="exercise">
+<b>试一试</b>　把 B 拖到 K 的右侧，观察横向箭头如何改变。再把 B 放到 A 的正上方，切到「Y 纵向」，看 B 的下边界由谁决定。还可以在压缩途中拖动，当前画面会作为下一轮的输入。<br>
+<b>建图规则</b>　若两个单元的上下间隔不足最小间距，X 图按左边界顺序连边。完成横向压缩后，用新的左右间隔筛选 Y 图，按下边界顺序连边。遇到同坐标，先比较另一轴，再按字母排序。图中省略了已由其他路径保证的约束。<br>
+<b>如何判定</b>　坐标从左下角算起。红色表示输入间距不足，允许暂时重叠。结果会逐对检查，左右或上下至少一个方向的净间距必须达标。这是先 X 后 Y 的顺序压缩，未必得到全局最小面积。
+</div>
 </main></body></html>

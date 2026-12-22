@@ -6,6 +6,12 @@
 
 ![互动版图与分步讲解](docs/lesson.png)
 
+## [进阶实验 · 自由布局与二维压缩](https://fanqinzeng.github.io/eda-Layout-compaction-Lesson9/advanced.html)
+
+拖动 11 个单元中的任意一个，拉右边缘改变宽度，或用方向键微调选中单元。即使正在播放，也能直接接手屏幕上的位置。松手时坐标对齐整数网格，重新生成 X 图和 Y 图。关闭“松手后自动讲解”可连续编辑。进阶实验使用浏览器的中文语音合成，无法朗读时仍显示字幕。
+
+原例从 44 × 18 压到 27 × 14。将 B 放到 (47, 9) 后，横向图出现 K → B，输出为 31 × 14。撤销后把 B 放到 (0, 21)，切换到 Y 轴观察 A → B。程序检查所有 55 对单元的最小间距。操作顺序是先 X 后 Y，结果不保证全局最小面积。
+
 ## 算法推导
 
 中文原例约 7 分 35 秒。第三步逐个计算六个边界坐标，解释如何用最长路径给出下界，以及为什么这一行可以达到该下界。把最小间距调到 3，再听最后一步。宽度从 20 降到 18，面积却从 120 增至 126。
@@ -30,6 +36,7 @@ python3 scripts/serve.py --port 8080
 node --test tests/*.test.mjs
 python3 tests/crosscheck.py
 python3 scripts/browser.py
+python3 scripts/advanced_browser.py
 ```
 
 浏览器检查使用 Python Playwright 和 Edge，其他兼容浏览器可用 `--browser` 指定路径。发布文件均在 site/。网页从本地媒体目录加载所选语言的音频，Python 运行时只在实验页加载。脚本或数值范围改变后，可在具有 Tingting 和 Samantha 语音的 macOS 上安装 numpy、imageio-ffmpeg 并运行 `python3 scripts/voice.py` 重建旁白。需要 Node.js 20 以上版本读取双语讲稿。
