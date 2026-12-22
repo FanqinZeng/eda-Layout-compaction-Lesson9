@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>进阶实验 · Layout Lab</title>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/advanced.css">
+<script type="module" src="assets/advanced.mjs"></script></head>
+<body><header><div class="wrap flex"><a class="brand" href="./"><img src="assets/mark.svg" alt=""> Layout Lab</a><a href="./">← 返回基础课</a></div></header>
+<main class="wrap">
+<div class="intro"><div><div class="kicker" id="topic"></div><h1 id="heading"></h1></div><p id="tip"></p></div>
+<div id="player">
+<section id="theater">
+<div class="stage-head"><b id="phase"></b><span id="formula"></span></div>
+<svg id="diagram" viewBox="0 0 840 410" aria-label="交互式算法演示"></svg>
+<div id="sentence" aria-live="polite"></div>
+<div class="deck">
+<input id="position" type="range" min="0" value="0" aria-label="推演进度">
+<div class="flex"><button id="run"></button><button id="back">上一步</button><button id="forward">下一步</button><button id="speak">语音开</button><button id="restart">重算</button></div>
+</div></section>
+<aside><h2>改变输入</h2><div id="params"></div><div id="stats"></div>
+<h2 id="detail"></h2><div id="working"></div><button class="restore" id="restore">恢复初始案例</button></aside>
+</div>
+<div id="exercise"></div>
+</main></body></html>

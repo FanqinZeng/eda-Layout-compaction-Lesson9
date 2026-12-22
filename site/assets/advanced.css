@@ -1,0 +1,24 @@
+#diagram{display:block;width:100%;touch-action:none;user-select:none;font:600 15px var(--mono)}
+#diagram [data-drag]{cursor:grab}
+#diagram text{pointer-events:none}
+#diagram .stretch{cursor:ew-resize}
+.stage-head{min-height:54px}
+#sentence{background:#091c2b;min-height:96px;padding:18px 5%;font-size:17px;border-left:4px solid #82ead3}
+.deck{padding:14px 5% 22px;margin-top:auto}
+.deck .flex{flex-wrap:wrap;gap:12px}
+.deck button{padding:7px 12px;border-radius:7px;background:#244258;color:#edfaff;font-size:15px}
+.deck button:hover{background:#365e78}
+.deck #run{background:#92ead3;color:#102336;font-weight:bold}
+#position{width:100%;margin:0 0 14px;accent-color:#92ead3;cursor:pointer}
+#params{display:flex;gap:12px;flex-wrap:wrap}
+#params label{display:flex;align-items:center;gap:7px;font-size:14px}
+#params select,.restore{border:1px solid var(--border);padding:6px 10px;border-radius:7px}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--pale);padding:14px;border-radius:9px;font-size:13px}
+#stats b{display:block;font:700 22px/1.5 var(--mono);color:var(--accent)}
+#working{overflow-wrap:anywhere;font-size:15px}
+#working p{padding:4px 0}
+#working strong{color:var(--accent)}
+.restore{margin-top:auto}
+#exercise{margin:22px 0 42px;background:white;border:1px solid var(--border);padding:20px 24px;border-radius:12px}
+#exercise b{color:var(--accent)}
+@media(max-width:650px){.deck .flex{gap:6px}.deck button{font-size:13px;padding:7px}#sentence{font-size:15px}.stage-head{min-height:70px}#diagram{font-size:18px}#player aside{gap:12px}}
